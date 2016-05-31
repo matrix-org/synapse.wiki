@@ -22,3 +22,9 @@ What servers are currently participating in this room?
         FROM current_state_events AS c
         INNER JOIN room_memberships AS m USING (room_id, event_id)
         WHERE room_id = '!cURbafjkfsMDVwdRDQ:matrix.org' AND membership = 'join';
+
+Manually resetting passwords:
+
+    scripts/hash_password
+    UPDATE users SET password_hash='$2a$12$CC5r6fEe......' where name='@user:domain.com';
+
