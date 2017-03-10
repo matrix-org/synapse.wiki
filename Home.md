@@ -2,6 +2,8 @@
 
 For now, this is just a quick dumping ground of useful Synapse snippets which otherwise are going to get lost across scrollback, gists, scripts etc.
 
+**Note:** Keep in mind to shut down (or restart) Synapse whenever these commands are executed. Synapse caches a lot of information. Do the same for clients.
+
 ## Useful SQL queries
 
 In future these should be wrapped up as a proper admin API (with a matching CLI tool).  For now, here's the raw SQL:
