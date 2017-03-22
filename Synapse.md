@@ -1,4 +1,3 @@
-# Synapse wiki
 
 For now, this is just a quick dumping ground of useful Synapse snippets which otherwise are going to get lost across scrollback, gists, scripts etc.
 
