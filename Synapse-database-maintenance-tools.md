@@ -1,4 +1,4 @@
-List of userful tools and scripts for maintenance Synapse database:
+List of useful tools and scripts for maintenance Synapse database:
 
 ## [Purge Remote Media API](https://github.com/matrix-org/synapse/blob/master/docs/admin_api/purge_remote_media.rst)
 The purge remote media API allows server admins to purge old cached remote media.
