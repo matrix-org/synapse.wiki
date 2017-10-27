@@ -11,3 +11,4 @@ Cleans a synapse Postgres database of deleted messages and abandoned rooms.
 
 ## [synapse-delurlcache](https://github.com/zzottel/synapse-delurlcache)
 Delete images and thumbnails created by URL previews in Synapse
+NOTE: This is not required anymore as of Synpase 0.24, it now deletes those images by itself.
