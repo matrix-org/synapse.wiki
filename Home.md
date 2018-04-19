@@ -40,10 +40,10 @@ There are two exceptions when it might be sensible to delete your database and s
 I've stuffed up access to my room, how can I delete it to free up the alias?
 ---
 Using the following curl command:
-> curl -H 'Authorization: Bearer <access-token>' -X DELETE https://matrix.org/_matrix/client/r0/directory/room/<room-alias>
+    curl -H 'Authorization: Bearer <access-token>' -X DELETE https://matrix.org/_matrix/client/r0/directory/room/<room-alias>
 
 access-token - can be obtained in riot by looking in the riot settings, down the bottom is:
-Access Token:<click to reveal> 
+Access Token:\<click to reveal\> 
 
 
 
