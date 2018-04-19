@@ -45,6 +45,7 @@ Using the following curl command:
 
 \<access-token\> - can be obtained in riot by looking in the riot settings, down the bottom is:
 Access Token:\<click to reveal\> 
+
 \<room-alias\> - the room alias, eg. #my_room:matrix.org this possibly needs to be URL encoded also, for example  %23my_room%3Amatrix.org
 
 
