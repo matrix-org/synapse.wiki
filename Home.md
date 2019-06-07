@@ -1,3 +1,8 @@
+How do I become a server admin?
+---
+
+    UPDATE users SET admin = 1 WHERE name = '@foo:bar.com'
+
 What servers are my server talking to?
 ---
 Run this sql query on your db:
