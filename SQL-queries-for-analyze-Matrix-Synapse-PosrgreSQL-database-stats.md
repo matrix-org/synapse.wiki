@@ -1,3 +1,12 @@
+## Size of full matrix db
+`SELECT pg_size_pretty( pg_database_size( 'matrix' ) );`
+### Result example:
+``` 
+pg_size_pretty 
+----------------
+ 6420 MB
+(1 row)
+```
 ## Show top 20 larger rooms by state events count
 ```
 SELECT r.name, s.room_id, s.state_events
