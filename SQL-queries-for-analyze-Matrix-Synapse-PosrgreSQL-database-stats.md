@@ -53,6 +53,16 @@ users_in_public_rooms - 364059
 device_lists_stream - 326903
 user_directory_search - 316433
 ```
+
+## Show top 20 users on homeserver by sent events (messages):
+```
+SELECT user_id, SUM(total_events) 
+   FROM user_stats_historical
+   GROUP BY user_id
+   ORDER BY SUM(total_events) DESC 
+   LIMIT 20
+```
+
 ## Show top 20 larger tables by storage size
 ```
 SELECT nspname || '.' || relname AS "relation",
