@@ -54,10 +54,11 @@ device_lists_stream - 326903
 user_directory_search - 316433
 ```
 
-## Show top 20 users on homeserver by sent events (messages):
+## Show top 20 users on homeserver by sent events (messages) at last month:
 ```
 SELECT user_id, SUM(total_events) 
    FROM user_stats_historical
+   WHERE TO_TIMESTAMP(end_ts/1000) AT TIME ZONE 'UTC' > date_trunc('day', now() - interval '1 month')
    GROUP BY user_id
    ORDER BY SUM(total_events) DESC 
    LIMIT 20
