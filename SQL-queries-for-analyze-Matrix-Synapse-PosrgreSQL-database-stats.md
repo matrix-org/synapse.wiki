@@ -101,7 +101,7 @@ public.state_group_edges - 122 MB
 ```
 
 ## Show rooms with names, sorted by events in this rooms
-`echo "select event_json.room_id,room_names.name from event_json,room_names  where room_names.room_id=event_json.room_id"|psql matrix |sort| uniq -c|sort -n`
+`echo "select event_json.room_id,room_stats_state.name from event_json,room_stats_state where room_stats_state.room_id=event_json.room_id" | psql synapse | sort | uniq -c | sort -n`
 ### Result example:
 ```
    9459  !FPUfgzXYWTKgIrwKxW:matrix.org              | This Week in Matrix
