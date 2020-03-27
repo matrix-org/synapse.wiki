@@ -5,8 +5,9 @@ The actual documentation for setting up workers is not really easy to follow :
 * https://github.com/matrix-org/synapse/tree/master/contrib/systemd-with-workers
 * https://github.com/matrix-org/synapse/blob/master/docs/workers.md
 
-This is how I (try) to change my setup for using workers. 
-**WARNING : SHOULD BE REVIEWED ! WIP ! Actually this breaks my setup in a lot of strange ways**
+This is how I change my setup for using workers. Seems to work for me now.
+
+**WARNING : SHOULD BE REVIEWED ! WIP ! **
 **Look at the [issues](#Issues) below first**
 
 I expect you have already a working synapse configuration. Not putting whole config files here
@@ -436,7 +437,9 @@ notify_appservices: False
 This are the issues I met until now (it might also have been related to some big federated rooms):
 
 * ~~CPU usage was getting high on all synchrotron workers, more than with a single synapse process~~ : proxy_pass with $request_uri instead of the normalized $uri solved this
-* ~~ a lot of clients were disconnecting all the time ~~ came from the problem above
-* ~~some old notifications where popping up on desktop and mobile all the time~~ SOLVED by adding send
-* media_repository was breaking thumbnails
-* `send_federation: False` is needed in all workers configs except federation_sender (see #7130)
+* ~~a lot of clients were disconnecting all the time~~ came from the problem above
+* ~~some old notifications where popping up on desktop and mobile all the time~~ SOLVED
+* ~~media_repository was breaking thumbnails~~ : I guess it's solved with the $request_uri trick
+* https://github.com/matrix-org/synapse/issues/7154
+* https://github.com/matrix-org/synapse/pull/7133/commits/c816072d47c16d2840116418698d95a855f0f24c
+* https://github.com/matrix-org/synapse/issues/7130
