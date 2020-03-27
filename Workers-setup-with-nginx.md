@@ -133,7 +133,11 @@ worker_listeners:
 worker_daemonize: False
 worker_pid_file: /var/run/synchrotron1.pid
 worker_log_config: /etc/matrix-synapse/synchrotron1-log.yaml
+# This is needed until that https://github.com/matrix-org/synapse/pull/7133
 send_federation: False
+update_user_directory: False
+start_pushers: False
+notify_appservices: False
 ```
 
 If you want to run multiple synchrotron, create other config like this `sed -e 's/synchrotron1/sychrotron2/g' -e 's/8083/8084' /etc/matrix-synapse/workers/synchrotron1.yaml > /etc/matrix-synapse/workers/synchrotron2.yaml` 
@@ -281,22 +285,22 @@ in my `server {}` section I set multiple locations (to avoid a very big regexp):
 
 ```
        location ~ ^/_matrix/client/(v2_alpha|r0)/sync$ {
-                       proxy_pass http://synchrotron$uri;
+                       proxy_pass http://synchrotron$request_uri;
                        proxy_set_header X-Forwarded-For $remote_addr;
                        proxy_set_header Host $host;
        }  
        location ~ ^/_matrix/client/(api/v1|r0)/rooms/[^/]+/initialSync$ {
-               proxy_pass http://synchrotron$uri;
+               proxy_pass http://synchrotron$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
        location ~ ^/_matrix/client/(api/v1|r0)/initialSync$ {
-               proxy_pass http://synchrotron$uri;
+               proxy_pass http://synchrotron$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
        location ~ ^/_matrix/client/(api/v1|v2_alpha|r0)/events$ {
-               proxy_pass http://synchrotron$uri;
+               proxy_pass http://synchrotron$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
@@ -328,7 +332,11 @@ worker_listeners:
 worker_pid_file: "/var/run/app.federation_reader.pid"
 worker_daemonize: False
 worker_log_config: /etc/matrix-synapse/federation-reader-log.yaml
+# This is needed until that https://github.com/matrix-org/synapse/pull/7133
 send_federation: False
+update_user_directory: False
+start_pushers: False
+notify_appservices: False
 
 ```
 
@@ -336,13 +344,13 @@ Here I separated the `^/_matrix/federation/v1/send/` endpoint, since it's docume
 
 ```
         location ~ ^/_matrix/federation/v1/send/ {
-                proxy_pass http://127.0.0.1:8011$uri;
+                proxy_pass http://127.0.0.1:8011$request_uri;
                 proxy_set_header X-Forwarded-For $remote_addr;
                 proxy_set_header Host $host;
         }
 # and a big regex for the rest
         location ~ ^(/_matrix/federation/v1/event/|/_matrix/federation/v1/state/|/_matrix/federation/v1/state_ids/|/_matrix/federation/v1/backfill/|/_matrix/federation/v1/get_missing_events/|/_matrix/federation/v1/query/|/_matrix/federation/v1/make_join/|/_matrix/federation/v1/make_leave/|/_matrix/federation/v1/send_join/|/_matrix/federation/v2/send_join/|/_matrix/federation/v1/send_leave/|/_matrix/federation/v2/send_leave/|/_matrix/federation/v1/invite/|/_matrix/federation/v2/invite/|/_matrix/federation/v1/query_auth/|/_matrix/federation/v1/event_auth/|/_matrix/federation/v1/exchange_third_party_invite/|/_matrix/federation/v1/user/devices/|/_matrix/federation/v1/get_groups_publicised$|/_matrix/key/v2/query|/_matrix/federation/v1/groups/) {
-                proxy_pass http://127.0.0.1:8011$uri;
+                proxy_pass http://127.0.0.1:8011$request_uri;
                 proxy_set_header X-Forwarded-For $remote_addr;
                 proxy_set_header Host $host;
         }
@@ -371,7 +379,11 @@ worker_listeners:
 worker_daemonize: False
 worker_pid_file: /var/run/event_creator.pid
 worker_log_config: /etc/matrix-synapse/event_creator-log.yaml
+# This is needed until that https://github.com/matrix-org/synapse/pull/7133
 send_federation: False
+update_user_directory: False
+start_pushers: False
+notify_appservices: False
 ```
 ### media_repository.yaml
 
@@ -393,7 +405,12 @@ worker_listeners:
 worker_daemonize: False
 worker_pid_file: /var/run/media_repository.pid
 worker_log_config: /etc/matrix-synapse/media_repository-log.yaml
+# This is needed until that https://github.com/matrix-org/synapse/pull/7133
 send_federation: False
+update_user_directory: False
+start_pushers: False
+notify_appservices: False
+
 ```
 
 ### in  nginx 
@@ -401,14 +418,14 @@ send_federation: False
 ```
 # events_creator
        location ~ ^/_matrix/client/(api/v1|r0|unstable)(/rooms/.*/send|/rooms/.*/state/|/rooms/.*/(join|invite|leave|ban|unban|kick)$|/join/|/profile/) {
-               proxy_pass http://127.0.0.1:8102$uri;
+               proxy_pass http://127.0.0.1:8102$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
 
 # media_repository : XXX Breaks thumbnails
        location ~ (^/_matrix/media/|^/_synapse/admin/v1/purge_media_cache$|^/_synapse/admin/v1/room/.*/media.*$|^/_synapse/admin/v1/user/.*/media.*$|^/_synapse/admin/v1/media/.*$|^/_synapse/admin/v1/quarantine_media/.*$) {
-               proxy_pass http://127.0.0.1:8101$uri;
+               proxy_pass http://127.0.0.1:8101$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
@@ -418,8 +435,8 @@ send_federation: False
 
 This are the issues I met until now (it might also have been related to some big federated rooms):
 
-* CPU usage was getting high on all synchrotron workers, more than with a single synapse process
-* a lot of clients were disconnecting all the time
-* some old notifications where popping up on desktop and mobile all the time
+* ~~CPU usage was getting high on all synchrotron workers, more than with a single synapse process~~ : proxy_pass with $request_uri instead of the normalized $uri solved this
+* ~~ a lot of clients were disconnecting all the time ~~ came from the problem above
+* ~~some old notifications where popping up on desktop and mobile all the time~~ SOLVED by adding send
 * media_repository was breaking thumbnails
 * `send_federation: False` is needed in all workers configs except federation_sender (see #7130)
