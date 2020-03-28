@@ -96,11 +96,13 @@ listeners:
     resources:
      - names: [replication]
 ```
-Also hat this to `homeserver.yaml`
 
+Also add this to `homeserver.yaml`
+
+```
 worker_app: synapse.app.homeserver
 daemonize: false 
-
+```
 
 restart your synapse to check it's still working
 
@@ -255,7 +257,7 @@ Reading: 0 Writing: 126 Waiting: 144
 
 ### upstream synchrotrons
 
-First, I set up a pool for the synchrotrons (look at the ports configured in the workers). This way, I could *theoricaly* scale out when there is too much load. I also added a log format to be able to trace in nginx which worker is handling which request (stolen somewhere I don't remember) :
+First, I set up a pool for the synchrotrons (look at the ports configured in the workers). This way, I could scale out when there is too much load. I also added a log format to be able to trace in nginx which worker is handling which request (stolen somewhere I don't remember) :
 
 Place this in your nginx config (I put it in my vhost config outside of `server {}`)
 
@@ -357,11 +359,8 @@ Here I separated the `^/_matrix/federation/v1/send/` endpoint, since it's docume
         }
 ```
 
-## other workers
-
-I also tried  `media_repository` and `event_creator`, but with it was not working as expected. For instance, the configs : 
-
-### event_creator.yaml
+## event_creator
+### /etc/matrix-synapse/workers/event_creator.yaml
 ```
 worker_app: synapse.app.event_creator
 
@@ -386,7 +385,20 @@ update_user_directory: False
 start_pushers: False
 notify_appservices: False
 ```
-### media_repository.yaml
+
+### nginx
+
+```
+# events_creator
+       location ~ ^/_matrix/client/(api/v1|r0|unstable)(/rooms/.*/send|/rooms/.*/state/|/rooms/.*/(join|invite|leave|ban|unban|kick)$|/join/|/profile/) {
+               proxy_pass http://127.0.0.1:8102$request_uri;
+               proxy_set_header X-Forwarded-For $remote_addr;
+               proxy_set_header Host $host;
+       }
+
+## media_repository
+
+### /etc/matrix-synapse/workers/media_repository.yaml
 
 ```
 worker_app: synapse.app.media_repository
@@ -411,20 +423,12 @@ send_federation: False
 update_user_directory: False
 start_pushers: False
 notify_appservices: False
-
 ```
 
-### in  nginx 
+### Nginx
 
 ```
-# events_creator
-       location ~ ^/_matrix/client/(api/v1|r0|unstable)(/rooms/.*/send|/rooms/.*/state/|/rooms/.*/(join|invite|leave|ban|unban|kick)$|/join/|/profile/) {
-               proxy_pass http://127.0.0.1:8102$request_uri;
-               proxy_set_header X-Forwarded-For $remote_addr;
-               proxy_set_header Host $host;
-       }
-
-# media_repository : XXX Breaks thumbnails
+# media_repository
        location ~ (^/_matrix/media/|^/_synapse/admin/v1/purge_media_cache$|^/_synapse/admin/v1/room/.*/media.*$|^/_synapse/admin/v1/user/.*/media.*$|^/_synapse/admin/v1/media/.*$|^/_synapse/admin/v1/quarantine_media/.*$) {
                proxy_pass http://127.0.0.1:8101$request_uri;
                proxy_set_header X-Forwarded-For $remote_addr;
