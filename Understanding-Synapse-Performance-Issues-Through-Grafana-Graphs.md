@@ -24,6 +24,8 @@ In the first graph, we can see obvious spikes corresponding to lots of `get_user
 
 Still, it's probably worth investigating why we're getting users from the database that often, and whether it's possible to reduce the amount of queries we make by adjusting our cache factor(s).
 
+`persist_events` is transaction, that saving new PDU (Persistent Data Unit) events to Synapse database, EDU (Ephemeral Data Unit) is not counts in this group.
+
 ## Federation
 
 Federation section charts shows info about incoming and outgoing federation transactions, that have two major types:
