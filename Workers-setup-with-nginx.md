@@ -395,6 +395,7 @@ notify_appservices: False
                proxy_set_header X-Forwarded-For $remote_addr;
                proxy_set_header Host $host;
        }
+```
 
 ## media_repository
 
