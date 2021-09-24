@@ -76,7 +76,7 @@ If you want to paste that output into a github issue or matrix room, please reme
 
 What do all those fields in the 'Processed' line mean?
 ---
-See https://matrix-org.github.io/synapse/develop/usage/administration/request_log.html.
+See https://matrix-org.github.io/synapse/latest/usage/administration/request_log.html.
 
 
 What are the biggest rooms on my server?
